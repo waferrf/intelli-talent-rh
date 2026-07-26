@@ -1,76 +1,50 @@
 Intelli-Talent RH
 
-Intelli-Talent RH est une plateforme IA RH destinée à simplifier la gestion des talents dans les entreprises.  
-Elle centralise les services RH, automatise certaines demandes et intègre un assistant IA contrôlé pour accompagner les collaborateurs, managers et équipes RH.
+Intelli-Talent RH est une plateforme IA RH de type SaaS qui simplifie la gestion des talents et des services RH dans l'entreprise.
+
+La solution centralise les demandes RH, les documents, les tableaux de bord, les parcours collaborateur et l'assistant IA ARIA dans une interface unique, avec des accès contrôlés selon le rôle de chaque utilisateur.
 
 ## Objectif du projet
 
-Le projet répond à plusieurs besoins RH :
+Le projet répond aux besoins suivants :
 
 - Centraliser les informations RH
 - Réduire les tâches administratives répétitives
-- Simplifier les demandes de congés et de documents
-- Améliorer l’expérience collaborateur
+- Simplifier les demandes de congés et de documents RH
+- Améliorer l'expérience collaborateur
 - Aider les managers dans le suivi de leurs équipes
-- Fournir des indicateurs RH clairs
-- Sécuriser l’accès aux données sensibles
-- Intégrer une IA RH contrôlée et traçable
+- Donner aux RH des indicateurs clairs
+- Sécuriser l'accès aux données sensibles
+- Intégrer un assistant IA RH contrôlé et traçable
 
 ## Fonctionnalités principales
 
-- Authentification et accès selon les rôles
-- Espace collaborateur
-- Espace manager
-- Espace RH / administrateur
-- Gestion des collaborateurs
+- Authentification et gestion des rôles
+- Espaces dédiés pour collaborateur, manager, RH, administrateur et QVT
+- Gestion des collaborateurs et des comptes
 - Demandes de congés
 - Demandes de documents RH
 - Génération automatique de documents
-- Bibliothèque de documents RH
+- Bibliothèque documentaire RH
 - Assistant IA RH ARIA
-- Dashboard RH
+- Recherche dans les documents RH approuvés
+- Tableaux de bord RH
 - Alertes et historique des actions
 - Onboarding et offboarding
 - Analyse QVT agrégée et respectueuse de la confidentialité
 
-## Rôles utilisateurs
-
-La plateforme propose plusieurs profils :
-
-- Collaborateur : consulte ses informations, demande des documents, suit ses congés et utilise ARIA.
-- Manager : suit son équipe, valide les demandes et consulte les indicateurs d’équipe.
-- Équipe RH : gère les collaborateurs, documents, demandes et tableaux de bord.
-- Administrateur : gère les comptes, les accès, la supervision IA et les journaux d’audit.
-- QVT : consulte des analyses anonymes et agrégées.
-- Direction : suit les indicateurs RH pour l’aide à la décision.
-
-## Assistant IA RH ARIA
-
-ARIA est l’assistant IA intégré à la plateforme.
-
-Il permet de :
-
-- Répondre aux questions RH
-- Rechercher dans les documents RH autorisés
-- Aider à créer des demandes de congés ou de documents
-- Proposer des réponses contrôlées
-- Refuser de répondre si l’information n’est pas fiable ou non autorisée
-
-L’assistant IA ne remplace pas les décisions humaines.  
-Les actions sensibles doivent être confirmées par l’utilisateur.
-
-## Architecture du projet
-
-Le projet est organisé en deux parties principales :
+## Structure du projet
 
 ```text
-frontend-new      Interface utilisateur de la plateforme
-hr-ai-backend     Backend, API, base de données et logique métier
+frontend-new      Interface utilisateur principale
+hr-ai-backend     Backend, API, base de données, IA et logique métier
 ```
+
+Le dossier `frontend-pwa`, s'il est présent, correspond à un prototype mobile et n'est pas utilisé comme application principale de démonstration.
 
 ## Frontend
 
-Le frontend correspond à l’interface graphique utilisée par les collaborateurs, managers, RH et administrateurs.
+Le frontend est l'interface graphique utilisée par les collaborateurs, managers, RH, administrateurs et profils QVT.
 
 Technologies principales :
 
@@ -80,13 +54,17 @@ Technologies principales :
 - Chakra UI
 - TanStack Query
 - React Router
+- ApexCharts
+- Vitest
 
-Lancer le frontend :
+Commandes :
 
 ```powershell
 cd frontend-new
 npm install
 npm run dev
+npm run build
+npm test -- --run
 ```
 
 URL locale :
@@ -97,7 +75,7 @@ http://localhost:5173
 
 ## Backend
 
-Le backend gère la logique métier, les accès, les données RH, les documents, l’IA, les alertes et les historiques.
+Le backend est une application NestJS modulaire. Il gère l'authentification, les rôles, les données RH, les documents, l'assistant IA, les tableaux de bord, les alertes et les journaux d'audit.
 
 Technologies principales :
 
@@ -106,66 +84,115 @@ Technologies principales :
 - TypeScript
 - Prisma
 - PostgreSQL
+- pgvector
 - Redis
-- Docker
-- Swagger
+- Docker Compose
 - MinIO
-- IA / LLM
+- Swagger
+- OpenCode Go LLM API
 - RAG pour la recherche dans les documents RH
+- Hugging Face Text Embeddings Inference
+- Presidio pour l'anonymisation
+- Gotenberg pour la génération PDF
+- Jest
 
-Lancer le backend :
+Commandes d'installation :
 
 ```powershell
 cd hr-ai-backend
 npm install
+Copy-Item .env.example .env
+npm run prisma:generate
+```
+
+Ajouter ensuite la clé IA dans le fichier `.env` :
+
+```text
+OPENCODE_GO_API_KEY=...
+```
+
+Lancer avec Docker :
+
+```powershell
 docker compose up --build
 ```
 
-Swagger :
+Commandes utiles :
 
-```text
-http://localhost:3000/api/docs
+```powershell
+npm run prisma:migrate
+npm run prisma:seed
+npm run build
+npm test
+npx prisma validate
 ```
 
-Health check :
+URLs backend :
 
 ```text
-http://localhost:3000/health
+API:     http://localhost:3000/api
+Swagger: http://localhost:3000/api/docs
+Health:  http://localhost:3000/health
+MinIO:   http://localhost:9001
 ```
 
-## Modules backend
+## Modules backend principaux
 
-Les principaux modules backend sont :
-
-- auth : connexion, MFA, tokens et utilisateur connecté
-- users : gestion des comptes et rôles
-- employees : gestion des collaborateurs
-- documents : documents RH, validation et indexation
+- auth : connexion, MFA, JWT, refresh token et utilisateur connecté
+- consents : consentement et CGU
+- users : gestion des comptes, rôles et paramètres
+- employees : collaborateurs, détails et imports
+- dashboard : indicateurs RH par rôle
+- documents : documents RH, validation, archivage et indexation
 - generated-documents : documents générés
-- rag : recherche dans les documents RH
-- chat : assistant IA ARIA
-- dashboard : indicateurs RH
+- rag : indexation et recherche dans les documents RH
+- chat : assistant IA ARIA, historique et actions proposées
 - onboarding : onboarding et offboarding
 - notifications : notifications utilisateur
-- audit : historique des actions
-- alerts : alertes RH et sécurité
+- hr-contact : messages et demandes vers les RH
+- audit : historique des actions sensibles
 - qvt : analyses QVT agrégées
+- alerts : alertes RH et sécurité
+- admin : fonctionnalités administrateur
+- data-erasure : demandes de suppression de données
 
-## Sécurité
+## Rôles utilisateurs
 
-La plateforme applique plusieurs principes de sécurité :
+- Collaborateur : consulte ses informations, fait des demandes, suit ses congés et utilise ARIA.
+- Manager : suit son équipe, valide les demandes et consulte des indicateurs agrégés.
+- RH : gère les collaborateurs, demandes, documents, modèles et messages RH.
+- Administrateur : gère les comptes, la supervision IA, les audits et la conformité.
+- QVT : consulte uniquement des analyses anonymes et agrégées.
 
-- Accès limité selon le rôle de l’utilisateur
-- Contrôle des droits côté backend
-- Protection des documents sensibles
-- Anonymisation de certaines données
-- Journalisation des actions importantes
-- IA limitée aux données autorisées
-- Analyses QVT uniquement agrégées
+## Assistant IA RH ARIA
+
+ARIA est l'assistant IA intégré à Intelli-Talent RH.
+
+Il peut :
+
+- Répondre aux questions RH
+- Chercher dans les documents RH approuvés
+- Utiliser uniquement les données autorisées selon le rôle
+- Proposer des demandes de congés ou de documents
+- Refuser de répondre lorsqu'une information n'est pas fiable ou autorisée
+
+Les actions proposées par ARIA ne sont pas exécutées automatiquement. L'utilisateur doit toujours confirmer l'action.
+
+## Sécurité et confidentialité
+
+La plateforme applique plusieurs principes :
+
+- Les droits sont contrôlés côté backend
+- Chaque rôle accède uniquement aux données autorisées
+- Les documents sensibles sont protégés
+- Certaines données peuvent être anonymisées
+- Les actions importantes sont enregistrées dans des audit logs
+- Les réponses IA sont limitées aux données approuvées
+- Les analyses QVT sont uniquement agrégées et ne montrent pas de scores individuels
 
 ## Comptes de démonstration
 
-Les comptes de démonstration peuvent varier selon les données seed, mais les comptes habituels sont :
+Les comptes de démonstration peuvent varier selon le fichier de seed, mais les comptes habituels sont :
 
 ```text
 admin@ydays.local
@@ -177,53 +204,22 @@ qvt@ydays.local
 
 Le parcours de connexion peut demander une validation MFA lors de la première connexion.
 
-## Commandes utiles
 
-Installer les dépendances backend :
 
-```powershell
-cd hr-ai-backend
-npm install
-```
+## Limites du MVP
 
-Lancer le backend avec Docker :
+Le projet est une version de démonstration avancée, mais il ne couvre pas encore tous les besoins d'un SIRH complet.
 
-```powershell
-docker compose up --build
-```
+Les éléments suivants peuvent être améliorés dans une version future :
 
-Installer les dépendances frontend :
-
-```powershell
-cd frontend-new
-npm install
-```
-
-Lancer le frontend :
-
-```powershell
-npm run dev
-```
-
-Tester le build frontend :
-
-```powershell
-npm run build
-```
-
-## Démonstration recommandée
-
-Pour présenter la plateforme :
-
-1. Se connecter à la plateforme
-2. Montrer le dashboard selon le rôle
-3. Faire une demande de congé ou de document
-4. Montrer l’assistant IA ARIA
-5. Montrer la gestion des documents côté RH/Admin
-6. Montrer les validations manager/RH
-7. Montrer les indicateurs et alertes
-8. Expliquer la sécurité, les rôles et la traçabilité
+- Intégration paie
+- Synchronisation avec un SIRH externe
+- Notifications email en production
+- Déploiement cloud complet
+- Supervision avancée des modèles IA
+- Certifications sécurité
+- Cycle complet de conformité DPO
 
 ## Résumé
 
-Intelli-Talent RH est une solution RH intelligente qui aide les entreprises à gagner du temps, centraliser leurs processus RH, améliorer l’expérience collaborateur et prendre de meilleures décisions grâce à une IA contrôlée et sécurisée.
+Intelli-Talent RH est une solution RH intelligente qui aide les entreprises à centraliser leurs processus RH, réduire les tâches répétitives, sécuriser les données sensibles et améliorer l'expérience collaborateur grâce à une plateforme unique et un assistant IA contrôlé.
